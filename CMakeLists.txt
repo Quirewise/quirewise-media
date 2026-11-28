@@ -1,0 +1,110 @@
+﻿cmake_minimum_required(VERSION 3.21)
+project(QuirewiseMedia VERSION 0.5.0 LANGUAGES C)
+
+# Media provider package. The v0.3 audio and subtitle libraries are absorbed
+# under qwmedia_audio_* and qwmedia_subtitle_* namespaces.
+
+option(QUIREWISE_BUILD_SHARED "Build Quirewise libraries as shared libraries" OFF)
+if(QUIREWISE_BUILD_SHARED)
+    set(QW_LIBRARY_TYPE SHARED)
+else()
+    set(QW_LIBRARY_TYPE STATIC)
+endif()
+
+include(CTest)
+include(GNUInstallDirs)
+
+if(NOT TARGET Quirewise::Core)
+    if(QUIREWISE_CORE_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_CORE_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-core")
+    else()
+        find_package(QuirewiseCore CONFIG REQUIRED)
+    endif()
+endif()
+if(NOT TARGET Quirewise::Base)
+    if(QUIREWISE_BASE_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_BASE_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-base")
+    else()
+        find_package(QuirewiseBase CONFIG REQUIRED)
+    endif()
+endif()
+
+file(GLOB_RECURSE QW_MEDIA_ABSORBED CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/*.c")
+
+add_library(quirewise_media ${QW_LIBRARY_TYPE}
+    src/audio_provider.c
+    src/audio_reader.c
+    src/subtitle_provider.c
+    src/subtitle_reader.c
+    ${QW_MEDIA_ABSORBED})
+add_library(Quirewise::Media ALIAS quirewise_media)
+set_target_properties(quirewise_media PROPERTIES
+    EXPORT_NAME Media
+    POSITION_INDEPENDENT_CODE ON
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON)
+target_compile_features(quirewise_media PUBLIC c_std_11)
+target_compile_definitions(quirewise_media PRIVATE
+    QUIREWISE_PLATFORM_UNICODE_C_IMPLEMENTATION=1
+    QUIREWISE_MEDIA_PLATFORM_UNICODE_C_IMPLEMENTATION=1
+    QUIREWISE_ENCRYPTED_MUSIC_PARSER_ONLY=1
+    QUIREWISE_MEDIA_ENCRYPTED_MUSIC_PARSER_ONLY=1)
+target_include_directories(quirewise_media
+    PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/core"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/formats/audio"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/backends"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/core"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/subtitle"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/text")
+target_link_libraries(quirewise_media
+    PUBLIC Quirewise::Core Quirewise::Base)
+if(UNIX)
+    target_link_libraries(quirewise_media PRIVATE m)
+endif()
+
+if(MSVC)
+    target_compile_options(quirewise_media PRIVATE /W4)
+else()
+    target_compile_options(quirewise_media PRIVATE -Wall -Wextra -Wpedantic
+        -Wshadow -Wstrict-prototypes -Wmissing-prototypes)
+endif()
+
+if(BUILD_TESTING)
+    function(qw_media_test name source)
+        add_executable(${name} ${source})
+        target_compile_features(${name} PRIVATE c_std_11)
+        target_include_directories(${name} PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/core"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/formats/audio"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/audio/src/backends"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/core"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/subtitle"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/text")
+        target_link_libraries(${name} PRIVATE Quirewise::Media)
+        add_test(NAME ${name} COMMAND ${name})
+    endfunction()
+
+    qw_media_test(quirewise_media_audio_fuzz_smoke tests/audio_fuzz_smoke.c)
+    qw_media_test(quirewise_media_audio_aes tests/test_aes.c)
+    qw_media_test(quirewise_media_audio_kgm tests/encrypted_music_kgm_test.c)
+    qw_media_test(quirewise_media_audio_wave tests/wave_pcm_test.c)
+    qw_media_test(quirewise_media_subtitle_fuzz_smoke tests/subtitle_fuzz_smoke.c)
+    qw_media_test(quirewise_media_subtitle_srt tests/srt_parse_test.c)
+    qw_media_test(quirewise_media_subtitle_ttml_parse tests/ttml_parse_test.c)
+    qw_media_test(quirewise_media_subtitle_ttml_write tests/subtitle_ttml_write_test.c)
+    qw_media_test(quirewise_media_subtitle_write tests/subtitle_write_test.c)
+    qw_media_test(quirewise_media_subtitle_ass_style tests/ass_style_test.c)
+    qw_media_test(quirewise_media_subtitle_ass_speaker tests/ass_speaker_test.c)
+endif()
+
+
