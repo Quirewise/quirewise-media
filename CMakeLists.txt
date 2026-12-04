@@ -1,5 +1,5 @@
 ﻿cmake_minimum_required(VERSION 3.21)
-project(QuirewiseMedia VERSION 0.8.0 LANGUAGES C)
+project(QuirewiseMedia VERSION 0.9.0 LANGUAGES C)
 
 # Media provider package. The v0.3 audio and subtitle libraries are absorbed
 # under qwmedia_audio_* and qwmedia_subtitle_* namespaces.
