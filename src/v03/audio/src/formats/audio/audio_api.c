@@ -2,8 +2,8 @@
 
 #include "audio_custom_input.h"
 #include "audio_matroska_additions_parser.h"
-#include "quirewise/base/status.h"
-#include "quirewise/base/format.h"
+#include "quirewise/types/status.h"
+#include "quirewise/types/format.h"
 
 #include <stdlib.h>
 #include <string.h>

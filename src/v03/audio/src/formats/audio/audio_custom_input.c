@@ -12,7 +12,7 @@
 
 #include "audio_custom_caf_input.h"
 #include "audio_custom_ogg_input.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

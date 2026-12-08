@@ -4,7 +4,7 @@
 #include "audio_custom_aiff_codec_input.h"
 #include "audio_custom_aiff_ima4_input.h"
 #include "audio_custom_aiff_mace_input.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 int qwmedia_audio_custom_aiff_input_parse(const uint8_t *data,
                                      size_t size,

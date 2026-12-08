@@ -1,6 +1,6 @@
 #include "audio_dolby_digital_internal.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdint.h>
 

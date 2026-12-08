@@ -2,7 +2,7 @@
 
 #include "audio_au_adpcm_parser.h"
 #include "audio_au_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 enum {
     AUDIO_AU_PACKET_MAX_SIZE = 64u * 1024u

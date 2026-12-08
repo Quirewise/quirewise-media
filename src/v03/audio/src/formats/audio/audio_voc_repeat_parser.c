@@ -1,7 +1,7 @@
 #include "audio_voc_repeat_parser.h"
 
 #include "core/byte_utils.h"
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <string.h>
 

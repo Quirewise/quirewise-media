@@ -2,7 +2,7 @@
 #include "audio_ogg_container.h"
 #include "audio_ogg_opus_head_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

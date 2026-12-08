@@ -1,7 +1,7 @@
 #include "audio_dolby_digital_internal.h"
 #include "audio_eac3_access_unit_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

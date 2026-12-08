@@ -1,7 +1,7 @@
 #include "audio_wave_subformat.h"
 
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

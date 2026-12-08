@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_MEDIA_AUDIO_MP4_PARSER_H
 #define QUIREWISE_MEDIA_AUDIO_MP4_PARSER_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "audio_mp4_composition_parser.h"
 #include "audio_mp4_fragment_parser.h"
 

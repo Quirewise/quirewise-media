@@ -1,6 +1,6 @@
 #include "audio_wavpack_matroska_correction_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static uint32_t audio_wavpack_correction_read_u32_le(const uint8_t *data)
 {

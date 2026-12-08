@@ -2,7 +2,7 @@
 
 #include "../../core/byte_utils.h"
 #include "audio_wave_ms_decoder.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 

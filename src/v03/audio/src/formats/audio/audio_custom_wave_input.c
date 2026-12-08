@@ -9,7 +9,7 @@
 #include "audio_wave_gsm_parser.h"
 #include "audio_wave_dts_parser.h"
 #include "audio_wave_ms_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static int audio_custom_wave_parse_chunks(const QwMediaAudioWaveChunks *chunks,
                                           QwMediaAudioCustomInput *input)

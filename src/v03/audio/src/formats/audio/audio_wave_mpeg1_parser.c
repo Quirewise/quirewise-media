@@ -2,7 +2,7 @@
 
 #include "../../core/byte_utils.h"
 #include "audio_wave_mpeg1_format.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

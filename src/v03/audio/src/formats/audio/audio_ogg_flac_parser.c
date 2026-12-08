@@ -1,7 +1,7 @@
 #include "audio_ogg_flac_parser.h"
 #include "audio_ogg_flac_legacy_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

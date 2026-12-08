@@ -1,7 +1,7 @@
 #include "audio_wave_rf64_bw64_parser.h"
 
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdio.h>
 #include <stdlib.h>

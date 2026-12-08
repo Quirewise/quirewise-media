@@ -1,7 +1,7 @@
 #include "audio_wavpack_internal.h"
 
 #include "core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 const uint32_t audio_wavpack_sample_rates[16] = {
     6000u, 8000u, 9600u, 11025u, 12000u, 16000u, 22050u, 24000u,

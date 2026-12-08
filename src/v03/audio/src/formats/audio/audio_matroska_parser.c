@@ -5,7 +5,7 @@
 #include "audio_matroska_addition_mapping_parser.h"
 #include "audio_matroska_ebml_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <string.h>

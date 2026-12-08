@@ -2,7 +2,7 @@
 
 #include "audio_caf_parser.h"
 #include "audio_wave64_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static int audio_custom_parse_pcm(const uint8_t *data,
                                   size_t size,

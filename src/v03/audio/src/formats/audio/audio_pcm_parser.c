@@ -4,7 +4,7 @@
 #include "audio_wave_chunks.h"
 #include "audio_wave_format.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdio.h>
 #include <string.h>

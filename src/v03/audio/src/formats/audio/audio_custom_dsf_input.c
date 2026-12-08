@@ -1,7 +1,7 @@
 #include "audio_custom_dsf_input.h"
 
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

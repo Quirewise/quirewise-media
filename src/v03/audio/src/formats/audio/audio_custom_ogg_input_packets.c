@@ -1,6 +1,6 @@
 #include "audio_custom_ogg_input.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static int audio_custom_ogg_next_opus_packet(QwMediaAudioCustomInput *input,
                                               QwMediaAudioCustomPacket *packet)

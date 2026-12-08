@@ -1,7 +1,7 @@
 #include "audio_custom_caf_input.h"
 
 #include "audio_custom_input_packets.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static int audio_custom_caf_set_ima4(const uint8_t *data,
                                      size_t size,

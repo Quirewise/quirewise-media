@@ -1,6 +1,6 @@
 #include "audio_custom_dff_input.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <string.h>

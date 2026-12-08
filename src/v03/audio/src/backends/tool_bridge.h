@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_MEDIA_TOOL_BRIDGE_H
 #define QUIREWISE_MEDIA_TOOL_BRIDGE_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <stddef.h>
 #include <stdint.h>

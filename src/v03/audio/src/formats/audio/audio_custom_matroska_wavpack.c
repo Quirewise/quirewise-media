@@ -2,7 +2,7 @@
 
 #include "audio_wavpack_matroska_correction_parser.h"
 #include "audio_wavpack_matroska_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 

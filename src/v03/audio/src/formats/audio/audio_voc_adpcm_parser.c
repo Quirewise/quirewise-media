@@ -1,6 +1,6 @@
 #include "audio_voc_adpcm_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 

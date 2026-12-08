@@ -2,7 +2,7 @@
 
 #include "audio_wave_chunks.h"
 #include "audio_pcm_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

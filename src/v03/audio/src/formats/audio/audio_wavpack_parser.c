@@ -3,7 +3,7 @@
 #include "audio_wavpack_internal.h"
 #include "audio_trailing_tags.h"
 #include "core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <string.h>

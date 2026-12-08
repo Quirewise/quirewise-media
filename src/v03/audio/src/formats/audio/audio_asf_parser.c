@@ -1,6 +1,6 @@
 #include "audio_asf_internal.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

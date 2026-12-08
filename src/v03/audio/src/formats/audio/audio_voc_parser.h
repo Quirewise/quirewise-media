@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_MEDIA_AUDIO_VOC_PARSER_H
 #define QUIREWISE_MEDIA_AUDIO_VOC_PARSER_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "audio_voc_repeat_parser.h"
 
 #include <stddef.h>

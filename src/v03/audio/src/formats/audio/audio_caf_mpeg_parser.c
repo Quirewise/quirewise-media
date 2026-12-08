@@ -5,7 +5,7 @@
 #include "audio_caf_packet_table_parser.h"
 #include "audio_caf_varint.h"
 #include "audio_mpeg_parser.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <string.h>

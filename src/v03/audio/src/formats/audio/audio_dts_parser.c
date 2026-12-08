@@ -2,7 +2,7 @@
 #include "audio_dts_bitstream.h"
 #include "audio_dts_exss_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

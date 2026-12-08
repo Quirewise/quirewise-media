@@ -2,7 +2,7 @@
 
 #include "audio_wave_ms_block_validator.h"
 #include "audio_wave_ima_format.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static int audio_custom_matroska_validate_adpcm_packets(
         const QwMediaAudioMatroskaSource *source)

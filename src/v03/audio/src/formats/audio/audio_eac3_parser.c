@@ -1,6 +1,6 @@
 #include "audio_dolby_digital_internal.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static const uint8_t eac3_block_counts[4] = {1u, 2u, 3u, 6u};
 

@@ -6,7 +6,7 @@
 #include "audio_caf_packet_table_parser.h"
 #include "audio_caf_varint.h"
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <stdio.h>

@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_MEDIA_AUDIO_PCM_H
 #define QUIREWISE_MEDIA_AUDIO_PCM_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <stdio.h>
 

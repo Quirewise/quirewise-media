@@ -1,8 +1,8 @@
 #include "quirewise/media/internal/subtitle.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 #include "subtitle_document.h"
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include "../../core/writer_registry.h"
 

@@ -14,7 +14,7 @@
 #include "audio_custom_mp4_input.h"
 #include "audio_custom_ogg_input.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

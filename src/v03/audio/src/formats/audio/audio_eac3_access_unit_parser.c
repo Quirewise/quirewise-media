@@ -1,6 +1,6 @@
 #include "audio_eac3_access_unit_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <string.h>

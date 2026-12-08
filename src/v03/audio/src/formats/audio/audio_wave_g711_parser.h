@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_MEDIA_AUDIO_WAVE_G711_PARSER_H
 #define QUIREWISE_MEDIA_AUDIO_WAVE_G711_PARSER_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "audio_wave_chunks.h"
 
 #include <stddef.h>

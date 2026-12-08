@@ -1,7 +1,7 @@
 #include "audio_ogg_stream_selector.h"
 
 #include "audio_ogg_container.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdlib.h>
 #include <string.h>

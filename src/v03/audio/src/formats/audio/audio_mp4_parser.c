@@ -5,7 +5,7 @@
 #include "audio_mp4_edit_parser.h"
 #include "audio_mpeg4_esds_parser.h"
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <stdio.h>

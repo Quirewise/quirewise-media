@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "quirewise/media/internal/subtitle.h"
 
 #include "subtitle_reader.h"

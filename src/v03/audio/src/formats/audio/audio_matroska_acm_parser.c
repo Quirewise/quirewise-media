@@ -6,7 +6,7 @@
 #include "audio_wave_mpeg_format.h"
 #include "audio_wave_mpeg1_format.h"
 #include "audio_wave_ms_format.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

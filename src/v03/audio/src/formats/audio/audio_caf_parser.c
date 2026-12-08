@@ -4,7 +4,7 @@
 #include "audio_caf_chunks.h"
 #include "audio_pcm_shape.h"
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 #include <stdio.h>

@@ -2,7 +2,7 @@
 
 #include "audio_id3_tag.h"
 #include "core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <string.h>
 

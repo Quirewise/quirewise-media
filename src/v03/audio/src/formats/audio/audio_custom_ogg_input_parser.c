@@ -1,6 +1,6 @@
 #include "audio_custom_ogg_input_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 typedef int (*QwMediaAudioOggInputCodecParser)(const uint8_t *data,
                                           size_t size,

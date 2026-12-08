@@ -1,6 +1,6 @@
 #include "audio_caf_varint.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 int qwmedia_audio_caf_varint_read(const uint8_t *bytes,
                              size_t size,

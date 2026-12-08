@@ -1,6 +1,6 @@
 #include "audio_matroska_ebml_parser.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 static unsigned audio_matroska_ebml_vint_length(uint8_t first_byte)
 {

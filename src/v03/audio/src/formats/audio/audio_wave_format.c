@@ -3,7 +3,7 @@
 #include "../../core/byte_utils.h"
 #include "audio_pcm_shape.h"
 #include "audio_wave_subformat.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 #include "audio_wave_ms_block_validator.h"
 
 #include "../../core/byte_utils.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <limits.h>
 
