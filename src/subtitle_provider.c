@@ -463,7 +463,7 @@ const QwProvider *quirewise_subtitle_provider(void) {
     return &qw_subtitle_provider_descriptor;
 }
 
-int quirewise_subtitle_register(QwError *error) {
+QwStatus quirewise_subtitle_register(QwError *error) {
     size_t i;
     int status = qw_registry_register(&qw_subtitle_provider_descriptor, error);
     if (status != QW_STATUS_OK) {

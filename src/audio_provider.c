@@ -243,7 +243,7 @@ const QwProvider *quirewise_audio_provider(void) {
     return &qw_audio_provider_descriptor;
 }
 
-int quirewise_audio_register(QwError *error) {
+QwStatus quirewise_audio_register(QwError *error) {
     return qw_registry_register(&qw_audio_provider_descriptor, error);
 }
 
