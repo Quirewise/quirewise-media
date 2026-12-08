@@ -12,10 +12,11 @@
 
 #include "ncm_crypto.h"
 
-#include <quirewise/base/crypto.h>
+#include "quirewise/crypto/crypto.h"
 #include "kgm_database.h"
 
-#include <quirewise/base/compression.h>
+#include "quirewise/deflate/deflate.h"
+#include "quirewise/lzma/lzma.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1153,7 +1154,7 @@ have_key_file:
     compressed = (uint8_t *)malloc(compressed_size);
     decoded = (uint8_t *)malloc(wanted);
     if (!compressed || !decoded || fread(compressed, 1, compressed_size, file) != compressed_size) goto done;
-    ok = qwbase_compression_inflate_xz_prefix(
+    ok = qwlzma_inflate_xz_prefix(
         compressed, compressed_size, decoded, wanted,
         256u * 1024u * 1024u);
 done:
@@ -1392,7 +1393,7 @@ static int tea_decrypt_block(const uint8_t input[8], const uint8_t key[16],
                              uint8_t output[8])
 {
     memcpy(output, input, 8u);
-    return qwbase_crypto_tea64_ecb_decrypt(key, output, 8u) == QWBASE_CRYPTO_OK;
+    return qwcrypto_tea64_ecb_decrypt(key, output, 8u) == QW_STATUS_OK;
 }
 
 static int tea_cbc_decrypt(const uint8_t *input, size_t size, const uint8_t key[16],

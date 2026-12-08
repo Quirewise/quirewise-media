@@ -1,6 +1,6 @@
 #include "ncm_crypto.h"
 
-#include <quirewise/base/crypto.h>
+#include "quirewise/crypto/crypto.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -37,10 +37,10 @@ static int test_aes128_ecb_decrypt_known_answer(void)
     if (!qwmedia_audio_ncm_decrypt_aes_ecb(actual, sizeof(actual), key) ||
         memcmp(actual, expected_plaintext, sizeof(actual)) != 0) {
         fprintf(stderr, "AES-128 ECB known-answer vector failed\n");
-        qwbase_crypto_secure_zero(actual, sizeof(actual));
+        qwcrypto_secure_zero(actual, sizeof(actual));
         return 0;
     }
-    qwbase_crypto_secure_zero(actual, sizeof(actual));
+    qwcrypto_secure_zero(actual, sizeof(actual));
     return 1;
 }
 
