@@ -1155,8 +1155,8 @@ have_key_file:
     decoded = (uint8_t *)malloc(wanted);
     if (!compressed || !decoded || fread(compressed, 1, compressed_size, file) != compressed_size) goto done;
     ok = qwlzma_inflate_xz_prefix(
-        compressed, compressed_size, decoded, wanted,
-        256u * 1024u * 1024u);
+             compressed, compressed_size, decoded, wanted,
+             256u * 1024u * 1024u) == QW_STATUS_OK;
 done:
     if (file) fclose(file);
     free(compressed);
