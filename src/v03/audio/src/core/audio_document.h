@@ -42,7 +42,7 @@ typedef struct QwMediaAudioDocument {
 struct QwSource;
 int qwmedia_audio_document_from_source(const struct QwSource *source,
                                   QwInputFormat input_format,
-                                  const QwConvertOptions *options,
+                                  const QwLegacyConvertOptions *options,
                                   QwMediaAudioDocument *out_document);
 int qwmedia_audio_document_validate(const QwMediaAudioDocument *document);
 void qwmedia_audio_document_dispose(QwMediaAudioDocument *document);

@@ -14,26 +14,26 @@
 struct QwMediaSubtitleDocument;
 
 typedef int (*QwPageDocumentWriterFn)(const QwPageDocument *document,
-                                      const QwConvertOptions *options,
+                                      const QwLegacyConvertOptions *options,
                                       uint8_t **out_data,
                                       size_t *out_size,
                                       size_t *out_pages);
 typedef int (*QwLayoutDocumentWriterFn)(const QwLayoutDocument *document,
-                                        const QwConvertOptions *options,
+                                        const QwLegacyConvertOptions *options,
                                         uint8_t **out_data,
                                         size_t *out_size,
                                         size_t *out_pages,
                                         QwConvertReport *report);
 typedef int (*QwMediaAudioDocumentWriterFn)(const QwMediaAudioDocument *document,
                                        QwOutputFormat output_format,
-                                       const QwConvertOptions *options,
+                                       const QwLegacyConvertOptions *options,
                                        uint8_t **out_data,
                                        size_t *out_size,
                                        QwConvertReport *report);
 typedef int (*QwMediaAudioDocumentStreamWriterFn)(
     const QwMediaAudioDocument *document,
     QwOutputFormat output_format,
-    const QwConvertOptions *options,
+    const QwLegacyConvertOptions *options,
     FILE *stream,
     size_t max_output_bytes,
     size_t *out_size,
@@ -41,7 +41,7 @@ typedef int (*QwMediaAudioDocumentStreamWriterFn)(
 
 typedef int (*QwPageDocumentStreamWriterFn)(
     const QwPageDocument *document,
-    const QwConvertOptions *options,
+    const QwLegacyConvertOptions *options,
     FILE *stream,
     size_t max_output_bytes,
     size_t *out_size,
@@ -49,7 +49,7 @@ typedef int (*QwPageDocumentStreamWriterFn)(
 
 typedef int (*QwLayoutDocumentStreamWriterFn)(
     const QwLayoutDocument *document,
-    const QwConvertOptions *options,
+    const QwLegacyConvertOptions *options,
     FILE *stream,
     size_t max_output_bytes,
     size_t *out_size,
@@ -82,7 +82,7 @@ typedef struct QwSpreadsheetWriterDescriptor {
     const char *name;
     int (*write_document)(const struct QwSpreadsheetDocument *document,
                           QwOutputFormat output_format,
-                          const QwConvertOptions *options,
+                          const QwLegacyConvertOptions *options,
                           uint8_t **out_data, size_t *out_size,
                           QwConvertReport *report);
     size_t max_output_bytes;
@@ -93,7 +93,7 @@ typedef struct QwMediaSubtitleWriterDescriptor {
     const char *name;
     int (*write_document)(const struct QwMediaSubtitleDocument *document,
                           QwOutputFormat output_format,
-                          const QwConvertOptions *options,
+                          const QwLegacyConvertOptions *options,
                           uint8_t **out_data, size_t *out_size,
                           QwConvertReport *report);
     size_t max_output_bytes;
@@ -104,7 +104,7 @@ typedef struct QwDataWriterDescriptor {
     const char *name;
     int (*write_document)(const QwDataDocument *document,
                           QwOutputFormat output_format,
-                          const QwConvertOptions *options,
+                          const QwLegacyConvertOptions *options,
                           uint8_t **out_data, size_t *out_size,
                           QwConvertReport *report);
     size_t max_output_bytes;
@@ -144,7 +144,7 @@ const QwDataWriterDescriptor *qwdata_writer_find(QwOutputFormat output_format);
 int qwdata_writer_registry_validate(char *error, size_t error_capacity);
 int qwmedia_write_data_document_to_format(const QwDataDocument *document,
                                      QwOutputFormat output_format,
-                                     const QwConvertOptions *options,
+                                     const QwLegacyConvertOptions *options,
                                      uint8_t **out_data, size_t *out_size,
                                      QwConvertReport *report);
 extern const QwWriterDescriptor qwmedia_writer_webp;
@@ -228,13 +228,13 @@ const QwWriterDescriptor *qwmedia_writer_find_media(QwOutputFormat output_format
                                                QwMediaKind media_kind);
 int qwmedia_write_layout_document_to_format(const QwLayoutDocument *document,
                                        QwOutputFormat output_format,
-                                       const QwConvertOptions *options,
+                                       const QwLegacyConvertOptions *options,
                                        uint8_t **out_data,
                                        size_t *out_size,
                                        QwConvertReport *report);
 int qwmedia_write_layout_document_to_stream(const QwLayoutDocument *document,
                                        QwOutputFormat output_format,
-                                       const QwConvertOptions *options,
+                                       const QwLegacyConvertOptions *options,
                                        FILE *stream,
                                        size_t max_output_bytes,
                                        size_t *out_size,
@@ -242,13 +242,13 @@ int qwmedia_write_layout_document_to_stream(const QwLayoutDocument *document,
                                        QwConvertReport *report);
 int qwmedia_write_audio_document_to_format(const QwMediaAudioDocument *document,
                                       QwOutputFormat output_format,
-                                      const QwConvertOptions *options,
+                                      const QwLegacyConvertOptions *options,
                                       uint8_t **out_data,
                                       size_t *out_size,
                                       QwConvertReport *report);
 int qwmedia_write_audio_document_to_stream(const QwMediaAudioDocument *document,
                                       QwOutputFormat output_format,
-                                      const QwConvertOptions *options,
+                                      const QwLegacyConvertOptions *options,
                                       FILE *stream,
                                       size_t max_output_bytes,
                                       size_t *out_size,
@@ -259,18 +259,18 @@ int qwmedia_spreadsheet_writer_registry_validate(char *error,
                                            size_t error_capacity);
 int qwmedia_write_spreadsheet_document_to_format(
     const struct QwSpreadsheetDocument *document,
-    QwOutputFormat output_format, const QwConvertOptions *options,
+    QwOutputFormat output_format, const QwLegacyConvertOptions *options,
     uint8_t **out_data, size_t *out_size, QwConvertReport *report);
 const QwMediaSubtitleWriterDescriptor *qwmedia_subtitle_writer_find(
     QwOutputFormat output_format);
 int qwmedia_subtitle_writer_registry_validate(char *error, size_t error_capacity);
 int qwmedia_write_subtitle_document_to_format(
     const struct QwMediaSubtitleDocument *document,
-    QwOutputFormat output_format, const QwConvertOptions *options,
+    QwOutputFormat output_format, const QwLegacyConvertOptions *options,
     uint8_t **out_data, size_t *out_size, QwConvertReport *report);
 int qwmedia_write_page_document_to_stream(const QwPageDocument *document,
                                     QwOutputFormat output_format,
-                                    const QwConvertOptions *options,
+                                    const QwLegacyConvertOptions *options,
                                     FILE *stream,
                                     size_t max_output_bytes,
                                     size_t *out_size,
@@ -295,7 +295,7 @@ size_t qwmedia_writer_output_limit(const QwWriterDescriptor *writer);
 const char *qwmedia_output_format_extension(QwOutputFormat output_format);
 
 int qwmedia_pdf_layout_write_document(const QwLayoutDocument *document,
-                                 const QwConvertOptions *options,
+                                 const QwLegacyConvertOptions *options,
                                  uint8_t **out_data,
                                  size_t *out_size,
                                  size_t *out_pages,

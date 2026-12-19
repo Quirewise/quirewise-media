@@ -365,7 +365,7 @@ failure:
 
 static int microdvd_open_subtitle(const void *data, size_t size,
                                   QwInputFormat input_format,
-                                  const QwConvertOptions *options,
+                                  const QwLegacyConvertOptions *options,
                                   QwMediaSubtitleDocument *out_document,
                                   QwConvertReport *report)
 {
@@ -386,7 +386,7 @@ static int microdvd_probe(const void *data, size_t size)
 
 static int microdvd_open_layout(const void *data, size_t size,
                                 QwInputFormat input_format,
-                                const QwConvertOptions *options,
+                                const QwLegacyConvertOptions *options,
                                 QwLayoutDocument *out_document,
                                 QwConvertReport *report)
 {
@@ -432,7 +432,7 @@ static int microdvd_append_uint(QwTextBuffer *output, uint64_t value,
 
 static int microdvd_write_document(const QwMediaSubtitleDocument *document,
                                    QwOutputFormat output_format,
-                                   const QwConvertOptions *options,
+                                   const QwLegacyConvertOptions *options,
                                    uint8_t **out_data, size_t *out_size,
                                    QwConvertReport *report)
 {

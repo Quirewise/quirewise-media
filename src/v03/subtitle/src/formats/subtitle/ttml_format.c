@@ -791,7 +791,7 @@ static int ttml_write_text(QwTextBuffer *output, const uint8_t *text,
 
 static int ttml_write_document(const QwMediaSubtitleDocument *document,
                                QwOutputFormat output_format,
-                               const QwConvertOptions *options,
+                               const QwLegacyConvertOptions *options,
                                uint8_t **out_data, size_t *out_size,
                                QwConvertReport *report)
 {

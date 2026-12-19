@@ -448,7 +448,7 @@ failure:
 
 static int scc_open_subtitle(const void *data, size_t size,
                              QwInputFormat input_format,
-                             const QwConvertOptions *options,
+                             const QwLegacyConvertOptions *options,
                              QwMediaSubtitleDocument *out_document,
                              QwConvertReport *report)
 {
@@ -468,7 +468,7 @@ static int scc_probe(const void *data, size_t size)
 
 static int scc_open_layout(const void *data, size_t size,
                            QwInputFormat input_format,
-                           const QwConvertOptions *options,
+                           const QwLegacyConvertOptions *options,
                            QwLayoutDocument *out_document,
                            QwConvertReport *report)
 {
@@ -765,7 +765,7 @@ static int scc_writer_encode_text(QwTextBuffer *output, const uint8_t *text,
 
 static int scc_write_document(const QwMediaSubtitleDocument *document,
                               QwOutputFormat output_format,
-                              const QwConvertOptions *options,
+                              const QwLegacyConvertOptions *options,
                               uint8_t **out_data, size_t *out_size,
                               QwConvertReport *report)
 {

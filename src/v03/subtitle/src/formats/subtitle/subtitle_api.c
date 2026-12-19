@@ -187,7 +187,7 @@ const char *qwmedia_subtitle_format_name(QwMediaSubtitleInputFormat input_format
 
 QwMediaSubtitleStatus qwmedia_subtitle_write(const QwMediaSubtitle *document,
                                    QwOutputFormat output_format,
-                                   const QwConvertOptions *options,
+                                   const QwLegacyConvertOptions *options,
                                    uint8_t **out_data, size_t *out_size,
                                    QwConvertReport *report)
 {

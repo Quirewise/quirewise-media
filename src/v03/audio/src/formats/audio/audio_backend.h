@@ -39,13 +39,13 @@ int qwmedia_audio_format_capabilities_get(QwInputFormat format,
 QwInputFormat qwmedia_audio_detect_format(const void *data, size_t size);
 int qwmedia_audio_format_open_document(const struct QwSource *source,
                                   QwInputFormat input_format,
-                                  const QwConvertOptions *options,
+                                  const QwLegacyConvertOptions *options,
                                   QwMediaAudioDocument *out_document,
                                   QwConvertReport *report);
 int qwmedia_encrypted_music_format_open_document(
     const struct QwSource *source,
     QwInputFormat input_format,
-    const QwConvertOptions *options,
+    const QwLegacyConvertOptions *options,
     QwMediaAudioDocument *out_document,
     QwConvertReport *report);
 int qwmedia_encrypted_music_decrypt(QwInputFormat input_format,
@@ -108,13 +108,13 @@ int qwmedia_audio_transcode_with_metadata_stream(
     QwConvertReport *report);
 int qwmedia_audio_document_write(const QwMediaAudioDocument *document,
                             QwOutputFormat output_format,
-                            const QwConvertOptions *options,
+                            const QwLegacyConvertOptions *options,
                             uint8_t **out_data,
                             size_t *out_size,
                             QwConvertReport *report);
 int qwmedia_audio_document_write_stream(const QwMediaAudioDocument *document,
                                    QwOutputFormat output_format,
-                                   const QwConvertOptions *options,
+                                   const QwLegacyConvertOptions *options,
                                    FILE *stream,
                                    size_t max_output_bytes,
                                    size_t *out_size,

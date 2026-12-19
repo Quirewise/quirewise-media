@@ -673,7 +673,7 @@ failure:
 
 static int sami_open_subtitle(const void *data, size_t size,
                               QwInputFormat input_format,
-                              const QwConvertOptions *options,
+                              const QwLegacyConvertOptions *options,
                               QwMediaSubtitleDocument *out_document,
                               QwConvertReport *report)
 {
@@ -693,7 +693,7 @@ static int sami_probe(const void *data, size_t size)
 
 static int sami_open_layout(const void *data, size_t size,
                             QwInputFormat input_format,
-                            const QwConvertOptions *options,
+                            const QwLegacyConvertOptions *options,
                             QwLayoutDocument *out_document,
                             QwConvertReport *report)
 {
@@ -814,7 +814,7 @@ static int sami_active_remove(size_t *active, size_t *active_count,
 
 static int sami_write_document(const QwMediaSubtitleDocument *document,
                                QwOutputFormat output_format,
-                               const QwConvertOptions *options,
+                               const QwLegacyConvertOptions *options,
                                uint8_t **out_data, size_t *out_size,
                                QwConvertReport *report)
 {

@@ -94,7 +94,7 @@ int qwmedia_subtitle_writer_registry_validate(char *error, size_t error_capacity
 
 int qwmedia_write_subtitle_document_to_format(const QwMediaSubtitleDocument *document,
                                          QwOutputFormat output_format,
-                                         const QwConvertOptions *options,
+                                         const QwLegacyConvertOptions *options,
                                          uint8_t **out_data, size_t *out_size,
                                          QwConvertReport *report)
 {

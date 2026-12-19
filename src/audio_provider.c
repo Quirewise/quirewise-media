@@ -235,7 +235,7 @@ static const QwProvider qw_audio_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FLOW), QW_VIEW_MASK(QW_VIEW_FLOW), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/audio", NULL, 0, "reports/audio.json"},
+    {"corpus/quirewise-media/audio@1.0", NULL, 0, "reports/quirewise-media/audio.json"},
     qw_audio_magic,
     sizeof(qw_audio_magic) / sizeof(qw_audio_magic[0])};
 

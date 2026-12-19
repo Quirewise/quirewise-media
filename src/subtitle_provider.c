@@ -422,7 +422,7 @@ static int qw_subtitle_write_as(const QwDocument *document,
          QW_VIEW_MASK(QW_VIEW_FLOW), QW_FEATURE_TEXT, QW_TIER_T2,             \
          QW_QUALITY_B, qw_subtitle_write_##name},                             \
         {0, 0, 0, 0, 0, 0, 0},                                                \
-        {"conformance/subtitle", NULL, 0, "reports/subtitle.json"}, NULL, 0};
+        {"corpus/quirewise-media/subtitle@1.0", NULL, 0, "reports/quirewise-media/subtitle.json"}, NULL, 0};
 
 QW_SUBTITLE_WRITE_PROVIDER(srt, "srt", "srt")
 QW_SUBTITLE_WRITE_PROVIDER(vtt, "vtt", "vtt")
@@ -448,7 +448,7 @@ static const QwProvider qw_subtitle_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FLOW), QW_VIEW_MASK(QW_VIEW_FLOW), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/subtitle", NULL, 0, "reports/subtitle.json"},
+    {"corpus/quirewise-media/subtitle@1.0", NULL, 0, "reports/quirewise-media/subtitle.json"},
     qw_subtitle_magic,
     sizeof(qw_subtitle_magic) / sizeof(qw_subtitle_magic[0])};
 

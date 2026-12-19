@@ -1,0 +1,51 @@
+{
+ "schema_version": "1.0",
+ "description": "Quirewise corpus owned by quirewise-media.",
+ "entries": [
+  {
+   "id": "subtitle-srt-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "eb760a14bacff0a30d7e70cf4d0f833d18d87f88be94e4daa847975d158dbb6a",
+   "size": 78,
+   "format": "srt",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 subtitle provider: two SRT cues",
+   "path": "tests/fixtures/ci/subtitle/basic.srt",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "srt",
+     "vtt",
+     "ass",
+     "ttml"
+    ]
+   }
+  },
+  {
+   "id": "audio-wav-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "86b5f5a4a69b226cef532cb4019df8ff0c08a804fa919af5d116e6e257cd9eac",
+   "size": 60,
+   "format": "wav",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 audio provider: 8 kHz mono PCM WAV metadata",
+   "path": "tests/fixtures/ci/audio/sample.wav",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt",
+     "md",
+     "html"
+    ]
+   }
+  }
+ ]
+}

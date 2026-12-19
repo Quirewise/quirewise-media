@@ -85,7 +85,7 @@ void qwmedia_subtitle_free(QwMediaSubtitle *document);
  */
 QwMediaSubtitleStatus qwmedia_subtitle_write(const QwMediaSubtitle *document,
                                    QwOutputFormat output_format,
-                                   const QwConvertOptions *options,
+                                   const QwLegacyConvertOptions *options,
                                    uint8_t **out_data, size_t *out_size,
                                    QwConvertReport *report);
 

@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.21)
 project(QuirewiseMedia VERSION 0.9.0 LANGUAGES C)
 
 # Media provider package. The v0.3 audio and subtitle libraries are absorbed
@@ -91,6 +91,32 @@ if(UNIX)
     target_link_libraries(quirewise_media PRIVATE m)
 endif()
 
+include(CMakePackageConfigHelpers)
+install(TARGETS quirewise_media EXPORT QuirewiseMediaTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    PATTERN "internal" EXCLUDE)
+install(FILES LICENSE README.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseMedia")
+install(EXPORT QuirewiseMediaTargets
+    FILE QuirewiseMediaTargets.cmake
+    NAMESPACE Quirewise::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseMedia")
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/QuirewiseMediaConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseMediaConfig.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseMedia")
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseMediaConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion)
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseMediaConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseMediaConfigVersion.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseMedia")
+
 if(MSVC)
     target_compile_options(quirewise_media PRIVATE /W4)
 else()
@@ -127,5 +153,4 @@ if(BUILD_TESTING)
     qw_media_test(quirewise_media_subtitle_ass_style tests/ass_style_test.c)
     qw_media_test(quirewise_media_subtitle_ass_speaker tests/ass_speaker_test.c)
 endif()
-
 

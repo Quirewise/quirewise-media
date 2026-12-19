@@ -60,12 +60,6 @@ static uint32_t tak_read_u24_be(const uint8_t *bytes)
            (uint32_t)bytes[2];
 }
 
-static uint32_t tak_read_u32_le(const uint8_t *bytes)
-{
-    return (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8u) |
-           ((uint32_t)bytes[2] << 16u) | ((uint32_t)bytes[3] << 24u);
-}
-
 static uint64_t tak_read_u40_le(const uint8_t *bytes)
 {
     return (uint64_t)bytes[0] | ((uint64_t)bytes[1] << 8u) |
