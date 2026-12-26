@@ -33,6 +33,8 @@ Times are exposed in milliseconds. Non-millisecond source bases are converted
 with round-half-up: TTML frame times and fractional seconds, ASS/SSA
 centiseconds, and MicroDVD/SCC frame bases. Writers that must reduce precision
 also round half-up and report the loss: ASS/SSA and LRC round to centiseconds.
+TTML writes 64-bit millisecond clock times through `100000:59:59.999`; larger
+values are rejected as a resource limit instead of wrapping.
 An ASS/SSA cue whose rounded end would equal its rounded start is extended to
 one centisecond and the report note says so. SCC rejects cues that would
 collapse or overlap on its 30 fps, 33 ms-frame grid instead of emitting an

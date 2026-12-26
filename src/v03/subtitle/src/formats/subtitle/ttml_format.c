@@ -817,16 +817,22 @@ fail:
 
 enum { TTML_MAX_OUTPUT_BYTES = 64u * 1024u * 1024u };
 
-static int ttml_write_time(QwTextBuffer *output, uint32_t milliseconds)
+/* Largest clock value accepted by ttml_parse_clock(): 100000:59:59.999. */
+static const uint64_t ttml_writer_max_milliseconds = UINT64_C(360003599999);
+
+static int ttml_write_time(QwTextBuffer *output, uint64_t milliseconds)
 {
-    char buffer[32];
-    uint32_t hours = milliseconds / 3600000u;
-    uint32_t minutes = (milliseconds / 60000u) % 60u;
-    uint32_t seconds = (milliseconds / 1000u) % 60u;
-    uint32_t millis = milliseconds % 1000u;
-    int written = snprintf(buffer, sizeof(buffer), "%02lu:%02lu:%02lu.%03lu",
-                           (unsigned long)hours, (unsigned long)minutes,
-                           (unsigned long)seconds, (unsigned long)millis);
+    char buffer[48];
+    uint64_t hours = milliseconds / UINT64_C(3600000);
+    uint64_t minutes = (milliseconds / UINT64_C(60000)) % UINT64_C(60);
+    uint64_t seconds = (milliseconds / UINT64_C(1000)) % UINT64_C(60);
+    uint64_t millis = milliseconds % UINT64_C(1000);
+    int written = snprintf(buffer, sizeof(buffer),
+                           "%02llu:%02llu:%02llu.%03llu",
+                           (unsigned long long)hours,
+                           (unsigned long long)minutes,
+                           (unsigned long long)seconds,
+                           (unsigned long long)millis);
     if (written <= 0 || (size_t)written >= sizeof(buffer)) return 0;
     return qwmedia_text_buffer_append(output, buffer, (size_t)written);
 }
@@ -882,6 +888,16 @@ static int ttml_write_document(const QwMediaSubtitleDocument *document,
     }
     for (index = 0u; index < document->cue_count; ++index) {
         const QwMediaSubtitleCue *cue = &document->cues[index];
+        if (cue->start_milliseconds > ttml_writer_max_milliseconds ||
+            cue->end_milliseconds > ttml_writer_max_milliseconds) {
+            if (report) {
+                (void)snprintf(report->note, sizeof(report->note),
+                    "TTML clock output supports at most 100000:59:59.999; "
+                    "cue times outside that window are not truncated");
+            }
+            rc = QW_STATUS_ERR_RESOURCE_LIMIT;
+            goto cleanup;
+        }
         if (!qwmedia_text_buffer_append(&output, "<p begin=\"", 10u) ||
             !ttml_write_time(&output, cue->start_milliseconds) ||
             !qwmedia_text_buffer_append(&output, "\" end=\"", 7u) ||

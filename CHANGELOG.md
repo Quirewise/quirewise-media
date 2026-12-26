@@ -13,6 +13,9 @@
   whose rounded end would equal its start to one centisecond and reports it;
   LRC reports rounding instead of truncation and no longer risks truncating its
   diagnostic note.
+- The TTML writer keeps full 64-bit millisecond times instead of narrowing to
+  32 bits. Cues above `100000:59:59.999` are rejected with
+  `QW_STATUS_ERR_RESOURCE_LIMIT` and a diagnostic rather than wrapping.
 
 ### Added
 

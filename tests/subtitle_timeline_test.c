@@ -430,6 +430,60 @@ static void test_ttml_timebases(void)
     qwmedia_subtitle_free(document);
 }
 
+static void test_ttml_large_times(void)
+{
+    static const char within[] =
+        "1\n"
+        "02000:00:00,000 --> 02000:00:01,500\n"
+        "large but representable\n";
+    static const ExpectedCue expected[] = {
+        {7200000000u, 7200001500u, NULL, NULL, "large but representable"}
+    };
+    static const char beyond[] =
+        "1\n"
+        "100001:00:00,000 --> 100001:00:01,500\n"
+        "outside the TTML clock window\n";
+    QwMediaSubtitle *document;
+    QwConvertReport report;
+    uint8_t *output;
+    size_t output_size = 0u;
+
+    document = parse_subtitle(within, QWMEDIA_SUBTITLE_INPUT_SRT,
+                              "large TTML time source");
+    if (document != NULL) {
+        output = write_subtitle(document, QW_FORMAT_TTML, &report, &output_size,
+                                "large TTML time");
+        if (output != NULL) {
+            CHECK(contains(output, output_size, "begin=\"2000:00:00.000\""),
+                  "TTML writer preserves hours beyond the 32-bit millisecond range");
+            CHECK(contains(output, output_size, "end=\"2000:00:01.500\""),
+                  "TTML writer preserves the large end time");
+            check_document((const char *)output, output_size,
+                           QWMEDIA_SUBTITLE_INPUT_TTML, expected,
+                           sizeof(expected) / sizeof(expected[0]),
+                           "large TTML round trip");
+            qwmedia_subtitle_buffer_free(output);
+        }
+        qwmedia_subtitle_free(document);
+    }
+
+    document = parse_subtitle(beyond, QWMEDIA_SUBTITLE_INPUT_SRT,
+                              "out-of-window TTML time source");
+    if (document != NULL) {
+        uint8_t *rejected = (uint8_t *)(uintptr_t)1u;
+        size_t rejected_size = 77u;
+        memset(&report, 0, sizeof(report));
+        CHECK(qwmedia_subtitle_write(document, QW_FORMAT_TTML, NULL,
+                                     &rejected, &rejected_size, &report) ==
+                      QWMEDIA_SUBTITLE_RESOURCE_LIMIT &&
+                  rejected == NULL && rejected_size == 0u &&
+                  strstr(report.note, "100000:59:59.999") != NULL,
+              "TTML writer rejects times outside its clock window: %s",
+              report.note);
+        qwmedia_subtitle_free(document);
+    }
+}
+
 static void test_frame_timebases(void)
 {
     static const char microdvd_srt[] =
@@ -530,6 +584,7 @@ int main(void)
     test_ass_order_and_rounding();
     test_lrc_rounding();
     test_ttml_timebases();
+    test_ttml_large_times();
     test_frame_timebases();
     test_missing_subtitle_rejected();
     if (failures) {

@@ -32,6 +32,7 @@ binary.
 | Cue ordering | Parsed file order, including unsorted starts | Ascending start time; equal starts stay in source order | Already chronological files keep their order. Consumers depending on unsorted source order should stop relying on it or retain the old reader. |
 | TTML frame rate | Root `ttp:frameRate` was ignored when an XML declaration or leading comment preceded `<tt>`; otherwise used | Root frame rate is read after the XML prolog, comments and doctype | Re-run timing goldens for TTML with a frame-rate attribute. |
 | TTML precision | Frame, fractional-second and fractional-unit digits truncated to milliseconds | Half-up rounding to milliseconds, including carry into the next second; checked overflow | Allow up to rounding of the source unit; use a tie case such as one frame at 16 fps to test. |
+| TTML writer time range | Cue times were narrowed to 32-bit milliseconds and wrapped above `1193:02:47.295` | Times are written as 64-bit milliseconds up to the parser's `100000:59:59.999` clock window; larger cues are rejected with `QW_STATUS_ERR_RESOURCE_LIMIT` and a report note | Remove reliance on wrapped large timestamps; split or reject cues outside the supported clock window. |
 | ASS/SSA short cues | Start and end rounded independently, so a sub-centisecond cue could be emitted with equal times | If rounded end would equal rounded start, end is extended to one centisecond and the report note says `short cues extended` | Update goldens only for cues shorter than one centisecond after rounding; longer cues keep the same half-up rule. |
 | LRC reduction | Start truncated toward zero to centiseconds; report said `truncated` | Start rounded half up to centiseconds; report says `rounded` | Regenerate LRC goldens and update any test matching the note text. |
 
@@ -94,7 +95,10 @@ Representative public checks are `quirewise_media_subtitle_timeline`,
 No file on disk is upgraded or rewritten in place by this library change, and
 no stored format version changes. Keep the original subtitle files and the
 previous library/executable for rollback. To roll back, restore the previous
-binary or source revision and rebuild; outputs from either version remain
-syntactically readable by the other, with timing differences bounded by the
-rounding unit described above. Returning to old LRC/ASS goldens requires the
-old binary because a new run intentionally remains rounded.
+binary or source revision and rebuild. New outputs use the syntax accepted by
+old readers, and old non-collapsed outputs remain readable by the new library,
+with timing differences bounded by the rounding unit described above. Old ASS
+goldens containing a collapsed zero-length cue are the exception: the new
+reader keeps rejecting such a cue, while regenerating it with the new writer
+extends the end. Returning to old LRC/ASS goldens requires the old binary
+because a new run intentionally remains rounded.
