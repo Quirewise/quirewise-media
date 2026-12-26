@@ -16,6 +16,9 @@
 - The TTML writer keeps full 64-bit millisecond times instead of narrowing to
   32 bits. Cues above `100000:59:59.999` are rejected with
   `QW_STATUS_ERR_RESOURCE_LIMIT` and a diagnostic rather than wrapping.
+- Windows shared-library tests receive the built Media and Core DLL
+  directories through `cmake -E env`; CTest no longer needs a manually edited
+  `PATH` to launch the installed-style shared build.
 
 ### Added
 
