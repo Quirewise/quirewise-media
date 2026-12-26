@@ -420,8 +420,15 @@ int qwmedia_subtitle_parse_scc_document(const void *input, size_t input_size,
     parser.document = out_document;
     parser.loading_text.limit = (size_t)SCC_MAX_TEXT_BYTES + 1u;
     parser.active_text.limit = (size_t)SCC_MAX_TEXT_BYTES + 1u;
-    if (!scc_parse_lines(&parser, (const uint8_t *)input, input_size) ||
-        !qwmedia_subtitle_document_validate(out_document)) {
+    if (!scc_parse_lines(&parser, (const uint8_t *)input, input_size)) {
+        rc = parser.error ? parser.error : QW_STATUS_ERR_FORMAT;
+        goto failure_parser;
+    }
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure_parser;
+    }
+    if (!qwmedia_subtitle_document_validate(out_document)) {
         rc = parser.error ? parser.error : QW_STATUS_ERR_FORMAT;
         goto failure_parser;
     }

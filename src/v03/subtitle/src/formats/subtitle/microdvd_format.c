@@ -338,6 +338,10 @@ int qwmedia_subtitle_parse_microdvd_document(const void *input, size_t input_siz
         }
         free(decoded_text);
     }
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure;
+    }
     if (!qwmedia_subtitle_document_validate(out_document)) goto failure;
     if (report) {
         if (fps_declared) {

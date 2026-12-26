@@ -141,6 +141,48 @@ int qwmedia_subtitle_document_add_cue(QwMediaSubtitleDocument *document,
     return 1;
 }
 
+int qwmedia_subtitle_document_sort(QwMediaSubtitleDocument *document)
+{
+    QwMediaSubtitleCue *scratch;
+    size_t count;
+    size_t width;
+    size_t left;
+
+    if (!document) return 0;
+    count = document->cue_count;
+    if (count < 2u) return 1;
+    if (count > SIZE_MAX / sizeof(*scratch)) return 0;
+    scratch = (QwMediaSubtitleCue *)malloc(count * sizeof(*scratch));
+    if (!scratch) return 0;
+    /* Bottom-up stable merge sort.  Only adjacent runs are rewritten, so a
+     * failure to allocate scratch leaves the document usable. */
+    for (width = 1u; width < count; width *= 2u) {
+        for (left = 0u; left < count; left += width * 2u) {
+            size_t middle = left + width < count ? left + width : count;
+            size_t right = count - middle < width ? count : middle + width;
+            size_t a = left;
+            size_t b = middle;
+            size_t out = left;
+            while (a < middle && b < right) {
+                if (document->cues[b].start_milliseconds <
+                    document->cues[a].start_milliseconds)
+                    scratch[out++] = document->cues[b++];
+                else
+                    scratch[out++] = document->cues[a++];
+            }
+            while (a < middle) scratch[out++] = document->cues[a++];
+            while (b < right) scratch[out++] = document->cues[b++];
+            memcpy(document->cues + left, scratch + left,
+                   (right - left) * sizeof(*scratch));
+        }
+        if (width > count / 2u) break;
+    }
+    /* Even with an early break above, a power-of-two pass count fully sorts
+     * the array: the break happens only after the widest run was merged. */
+    free(scratch);
+    return 1;
+}
+
 int qwmedia_subtitle_document_validate(const QwMediaSubtitleDocument *document)
 {
     size_t total_bytes = 0u;
@@ -170,6 +212,8 @@ int qwmedia_subtitle_document_validate(const QwMediaSubtitleDocument *document)
     for (i = 0u; i < document->cue_count; ++i) {
         const QwMediaSubtitleCue *cue = &document->cues[i];
         if (cue->start_milliseconds >= cue->end_milliseconds ||
+            (i && cue->start_milliseconds <
+                      document->cues[i - 1u].start_milliseconds) ||
             (cue->end_time_explicit != 0 && cue->end_time_explicit != 1) ||
             (document->input_format == QW_FORMAT_LRC &&
              cue->end_time_explicit) ||

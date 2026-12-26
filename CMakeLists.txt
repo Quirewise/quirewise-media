@@ -150,7 +150,7 @@ if(BUILD_TESTING)
     qw_media_test(quirewise_media_subtitle_ttml_parse tests/ttml_parse_test.c)
     qw_media_test(quirewise_media_subtitle_ttml_write tests/subtitle_ttml_write_test.c)
     qw_media_test(quirewise_media_subtitle_write tests/subtitle_write_test.c)
+    qw_media_test(quirewise_media_subtitle_timeline tests/subtitle_timeline_test.c)
     qw_media_test(quirewise_media_subtitle_ass_style tests/ass_style_test.c)
     qw_media_test(quirewise_media_subtitle_ass_speaker tests/ass_speaker_test.c)
 endif()
-

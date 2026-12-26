@@ -1,4 +1,4 @@
-#include "subtitle_document.h"
+#include "../../core/subtitle_document.h"
 #include "subtitle_format.h"
 
 #include "../../core/text_buffer.h"
@@ -193,13 +193,50 @@ static int ttml_parse_unsigned(const uint8_t *data, size_t size,
     return 1;
 }
 
-static uint64_t ttml_fraction_to_ms(uint64_t fraction, size_t digits)
+static void ttml_read_fraction(const uint8_t *text, size_t size, size_t *index,
+                               uint64_t *out_fraction, size_t *out_digits)
 {
-    while (digits < 3u) {
-        fraction *= 10u;
-        ++digits;
+    uint64_t fraction = 0u;
+    size_t digits = 0u;
+    while (*index < size && text[*index] >= '0' && text[*index] <= '9') {
+        /* Twelve decimal places resolve well below one millisecond for every
+         * supported unit; further places cannot change a half-up result at
+         * this resolution and are consumed without being accumulated. */
+        if (digits < 12u) {
+            fraction = fraction * 10u + (uint64_t)(text[*index] - '0');
+            ++digits;
+        }
+        ++*index;
     }
-    return fraction;
+    if (out_fraction) *out_fraction = fraction;
+    if (out_digits) *out_digits = digits;
+}
+
+/* Convert whole*unit_ms + fraction/10^digits*unit_ms to milliseconds with
+ * round-half-up, rejecting uint64 overflow. */
+static int ttml_scaled_milliseconds(uint64_t whole, uint64_t unit_ms,
+                                    uint64_t fraction, size_t digits,
+                                    uint64_t *out_ms)
+{
+    uint64_t denominator = 1u;
+    uint64_t product;
+    uint64_t fraction_ms;
+    uint64_t whole_ms;
+    size_t i;
+    if (!out_ms || digits > 12u || (digits && fraction >= 1000000000000u))
+        return 0;
+    for (i = 0u; i < digits; ++i) denominator *= 10u;
+    if (digits && fraction >= denominator) return 0;
+    if (whole > UINT64_MAX / unit_ms) return 0;
+    whole_ms = whole * unit_ms;
+    if (fraction && unit_ms > UINT64_MAX / fraction) return 0;
+    product = fraction * unit_ms;
+    fraction_ms = product / denominator;
+    if (product % denominator >= denominator - product % denominator)
+        ++fraction_ms;
+    if (whole_ms > UINT64_MAX - fraction_ms) return 0;
+    *out_ms = whole_ms + fraction_ms;
+    return 1;
 }
 
 static int ttml_parse_clock(const uint8_t *text, size_t size,
@@ -225,14 +262,8 @@ static int ttml_parse_clock(const uint8_t *text, size_t size,
         if (index < size && (text[index] == '.' || text[index] == ',')) {
             ++index;
             has_fraction = 1;
-            while (index < size && text[index] >= '0' && text[index] <= '9' &&
-                   fraction_digits < 3u) {
-                fraction = fraction * 10u + (uint64_t)(text[index] - '0');
-                ++fraction_digits;
-                ++index;
-            }
-            while (index < size && text[index] >= '0' && text[index] <= '9')
-                ++index;
+            ttml_read_fraction(text, size, &index, &fraction,
+                               &fraction_digits);
             break;
         }
         if (index < size && text[index] == ':') {
@@ -250,9 +281,21 @@ static int ttml_parse_clock(const uint8_t *text, size_t size,
     total = parts[0] * 3600000u;
     if (part_count >= 2u) total += parts[1] * 60000u;
     if (part_count >= 3u) total += parts[2] * 1000u;
-    if (part_count == 4u) total += (parts[3] * 1000u) / frame_rate;
+    if (part_count == 4u) {
+        uint64_t frame_numerator = parts[3] * 1000u;
+        uint64_t frame_ms = frame_numerator / frame_rate;
+        if (frame_numerator % frame_rate >=
+            frame_rate - frame_numerator % frame_rate)
+            ++frame_ms;
+        if (total > UINT64_MAX - frame_ms) return 0;
+        total += frame_ms;
+    }
     if (has_fraction) {
-        total += ttml_fraction_to_ms(fraction, fraction_digits);
+        uint64_t fraction_ms;
+        if (!ttml_scaled_milliseconds(0u, 1000u, fraction, fraction_digits,
+                                      &fraction_ms) ||
+            total > UINT64_MAX - fraction_ms) return 0;
+        total += fraction_ms;
     }
     *out_ms = total;
     return 1;
@@ -278,7 +321,6 @@ static int ttml_parse_time(const uint8_t *text, size_t size,
         uint64_t value = 0u;
         uint64_t fraction = 0u;
         size_t fraction_digits = 0u;
-        int has_fraction = 0;
         index = start;
         while (index < end && text[index] >= '0' && text[index] <= '9') {
             if (value > (UINT64_MAX - (uint64_t)(text[index] - '0')) / 10u)
@@ -288,63 +330,79 @@ static int ttml_parse_time(const uint8_t *text, size_t size,
         }
         if (index < end && (text[index] == '.' || text[index] == ',')) {
             ++index;
-            has_fraction = 1;
-            while (index < end && text[index] >= '0' && text[index] <= '9' &&
-                   fraction_digits < 3u) {
-                fraction = fraction * 10u + (uint64_t)(text[index] - '0');
-                ++fraction_digits;
-                ++index;
-            }
-            while (index < end && text[index] >= '0' && text[index] <= '9')
-                ++index;
+            ttml_read_fraction(text, end, &index, &fraction,
+                               &fraction_digits);
         }
         if (index < end) {
             size_t suffix = end - index;
-            if (suffix == 2u && ttml_slice_equal(text + index, 2u, "ms")) {
-                /* Fractional milliseconds are below the cue resolution. */
-                *out_ms = value;
-                return 1;
-            }
+            if (suffix == 2u && ttml_slice_equal(text + index, 2u, "ms"))
+                return ttml_scaled_milliseconds(value, 1u, fraction,
+                                                fraction_digits, out_ms);
             if (suffix == 1u && ttml_slice_equal(text + index, 1u, "s")) {
-                if (value > UINT64_MAX / 1000u) return 0;
-                *out_ms = value * 1000u;
-                if (has_fraction)
-                    *out_ms += ttml_fraction_to_ms(fraction, fraction_digits);
-                return 1;
+                return ttml_scaled_milliseconds(value, 1000u, fraction,
+                                                fraction_digits, out_ms);
             }
             if (suffix == 1u && ttml_slice_equal(text + index, 1u, "m")) {
-                if (value > UINT64_MAX / 60000u) return 0;
-                *out_ms = value * 60000u;
-                return 1;
+                return ttml_scaled_milliseconds(value, 60000u, fraction,
+                                                fraction_digits, out_ms);
             }
             if (suffix == 1u && ttml_slice_equal(text + index, 1u, "h")) {
-                if (value > UINT64_MAX / 3600000u) return 0;
-                *out_ms = value * 3600000u;
-                return 1;
+                return ttml_scaled_milliseconds(value, 3600000u, fraction,
+                                                fraction_digits, out_ms);
             }
             return 0;
         }
-        if (value > UINT64_MAX / 1000u) return 0;
-        *out_ms = value * 1000u;
-        if (has_fraction)
-            *out_ms += ttml_fraction_to_ms(fraction, fraction_digits);
-        return 1;
+        return ttml_scaled_milliseconds(value, 1000u, fraction,
+                                        fraction_digits, out_ms);
     }
 }
 
 static unsigned ttml_frame_rate(const uint8_t *data, size_t size)
 {
-    /* Look at the first tag only; ttp:frameRate lives on the <tt> root. */
     size_t index = 0u;
-    size_t end;
+    size_t tag_end;
     const uint8_t *value;
     size_t value_size = 0u;
     uint64_t parsed = 0u;
 
-    while (index < size && data[index] != '>') ++index;
-    if (index >= size) return QW_TTML_DEFAULT_FRAME_RATE;
-    end = index;
-    if (ttml_attr_get(data, end, "frameRate", &value, &value_size) &&
+    if (size >= 3u && data[0] == 0xEFu && data[1] == 0xBBu && data[2] == 0xBFu)
+        index = 3u;
+    while (index < size && ttml_is_space(data[index])) ++index;
+    while (index + 1u < size && data[index] == '<') {
+        if (data[index + 1u] == '?') {
+            if (!ttml_skip_until(data, size, index + 2u, "?>", &index))
+                return QW_TTML_DEFAULT_FRAME_RATE;
+        } else if (index + 3u < size && data[index + 1u] == '!' &&
+                   data[index + 2u] == '-' && data[index + 3u] == '-') {
+            if (!ttml_skip_until(data, size, index + 4u, "-->", &index))
+                return QW_TTML_DEFAULT_FRAME_RATE;
+        } else if (index + 8u < size && data[index + 1u] == '!' &&
+                   ttml_slice_equal(data + index + 2u, 7u, "DOCTYPE")) {
+            if (!ttml_skip_until(data, size, index + 2u, ">", &index))
+                return QW_TTML_DEFAULT_FRAME_RATE;
+        } else {
+            break;
+        }
+        while (index < size && ttml_is_space(data[index])) ++index;
+    }
+    /* The caller has already verified that the root element is <tt>.  Find
+     * the end of that root start tag (quotes may contain '>'), then read
+     * ttp:frameRate from it; declarations/comments before the root are not
+     * allowed to hide the attribute. */
+    if (index >= size || data[index] != '<') return QW_TTML_DEFAULT_FRAME_RATE;
+    ++index;
+    tag_end = index;
+    while (tag_end < size && data[tag_end] != '>') {
+        if (data[tag_end] == '"' || data[tag_end] == '\'') {
+            uint8_t quote = data[tag_end++];
+            while (tag_end < size && data[tag_end] != quote) ++tag_end;
+            if (tag_end >= size) return QW_TTML_DEFAULT_FRAME_RATE;
+        }
+        ++tag_end;
+    }
+    if (tag_end >= size) return QW_TTML_DEFAULT_FRAME_RATE;
+    if (ttml_attr_get(data + index, tag_end - index, "frameRate", &value,
+                      &value_size) &&
         ttml_parse_unsigned(value, value_size, &parsed) && parsed > 0u &&
         parsed <= QW_TTML_MAX_FRAME_RATE) {
         return (unsigned)parsed;
@@ -722,6 +780,12 @@ int qwmedia_subtitle_parse_ttml_document(const void *input, size_t input_size,
         if (report) snprintf(report->note, sizeof(report->note),
                              "TTML document contains no readable cues");
         rc = QW_STATUS_ERR_FORMAT;
+        goto fail;
+    }
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        if (report) snprintf(report->note, sizeof(report->note),
+                             "TTML cue ordering could not be allocated");
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
         goto fail;
     }
     if (!qwmedia_subtitle_document_validate(out_document)) {

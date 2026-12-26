@@ -441,6 +441,10 @@ static int subtitle_parse_lrc_data(const void *input, size_t input_size,
         }
         free(timestamps);
     }
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure;
+    }
     if (!qwmedia_subtitle_document_validate(out_document)) goto failure;
     if (report) {
         const char *loss = skipped_tags && skipped_empty
@@ -563,6 +567,10 @@ int qwmedia_subtitle_parse_text_document(const void *input, size_t input_size,
         }
         free(text.data);
     }
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure;
+    }
     if (!qwmedia_subtitle_document_validate(out_document)) goto failure;
     if (report) {
         if (skipped_vtt_metadata) {
@@ -665,11 +673,17 @@ static int subtitle_append_time(QwTextBuffer *buffer, uint64_t milliseconds,
 static int subtitle_append_lrc_time(QwTextBuffer *buffer,
                                     uint64_t milliseconds)
 {
-    uint64_t minutes = milliseconds / 60000u;
-    unsigned seconds = (unsigned)((milliseconds / 1000u) % 60u);
-    unsigned centiseconds = (unsigned)((milliseconds % 1000u) / 10u);
+    uint64_t rounded = milliseconds / 10u;
+    uint64_t minutes;
+    unsigned seconds;
+    unsigned centiseconds;
     char time_text[64];
-    int written = snprintf(time_text, sizeof(time_text), "[%02llu:%02u.%02u]",
+    int written;
+    if (milliseconds % 10u >= 5u) ++rounded;
+    minutes = rounded / 6000u;
+    seconds = (unsigned)((rounded / 100u) % 60u);
+    centiseconds = (unsigned)(rounded % 100u);
+    written = snprintf(time_text, sizeof(time_text), "[%02llu:%02u.%02u]",
         (unsigned long long)minutes, seconds, centiseconds);
     return written > 0 && (size_t)written < sizeof(time_text) &&
            qwmedia_text_buffer_append(buffer, time_text, (size_t)written);
@@ -905,10 +919,10 @@ static int subtitle_write_document(const QwMediaSubtitleDocument *document,
     if (report) {
         if (output_format == QW_FORMAT_LRC) {
             (void)snprintf(report->note, sizeof(report->note),
-                "LRC output keeps cue start times and lyric text%s%s%s%s",
+                "LRC output keeps cue start times and text%s%s%s%s",
                 explicit_ends_dropped ? "; explicit cue ends are dropped" : "",
                 metadata_dropped ? "; cue identifiers and settings are dropped" : "",
-                precision_reduced ? "; start times are truncated to centiseconds" : "",
+                precision_reduced ? "; start times are rounded to centiseconds" : "",
                 line_breaks_flattened ? "; line breaks and tabs become spaces" : "");
         } else if (inferred_ends_written) {
             (void)snprintf(report->note, sizeof(report->note),
