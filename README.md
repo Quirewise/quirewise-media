@@ -38,4 +38,6 @@ one centisecond and the report note says so. SCC rejects cues that would
 collapse or overlap on its 30 fps, 33 ms-frame grid instead of emitting an
 invalid caption stream. Audio-only input (for example WAV with no subtitle
 track) is rejected by the subtitle parser; it is never treated as an empty
-timeline.
+timeline. See [MIGRATION.md](MIGRATION.md) for the before/after timing examples,
+API scope, version window and rollback guidance, and [CHANGELOG.md](CHANGELOG.md)
+for the batch summary.
