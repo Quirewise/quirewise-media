@@ -297,6 +297,10 @@ static void test_ass_order_and_rounding(void)
         qwmedia_subtitle_free(document);
     }
 
+    check_document(srt_rounding, sizeof(srt_rounding) - 1u,
+                   QWMEDIA_SUBTITLE_INPUT_SRT, srt_expected,
+                   sizeof(srt_expected) / sizeof(srt_expected[0]),
+                   "SRT millisecond timings before ASS rounding");
     document = parse_subtitle(srt_rounding, QWMEDIA_SUBTITLE_INPUT_SRT,
                               "SRT rounding source");
     if (document != NULL) {
