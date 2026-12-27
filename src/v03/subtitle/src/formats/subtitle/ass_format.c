@@ -624,8 +624,12 @@ int qwmedia_subtitle_parse_ass_document(const void *input, size_t input_size,
             saw_dialogue = 1;
         }
     }
-    if (!saw_dialogue || !out_document->cue_count ||
-        !qwmedia_subtitle_document_validate(out_document)) goto failure;
+    if (!saw_dialogue || !out_document->cue_count) goto failure;
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        rc = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure;
+    }
+    if (!qwmedia_subtitle_document_validate(out_document)) goto failure;
     if (input_format == QW_FORMAT_ASS) {
         if (!(script_v4plus || saw_v4plus_styles) ||
             (script_v4 && !script_v4plus && !saw_v4plus_styles)) goto failure;
@@ -702,17 +706,26 @@ static int ass_open_layout(const void *data, size_t size,
     return rc;
 }
 
-static int ass_append_time(QwTextBuffer *output, uint64_t milliseconds,
-                           int *out_error, int *out_precision_lost)
+static int ass_rounded_centiseconds(uint64_t milliseconds,
+                                    uint64_t *out_centiseconds)
+{
+    uint64_t centiseconds;
+    if (!out_centiseconds) return 0;
+    centiseconds = milliseconds / 10u;
+    if (milliseconds % 10u >= 5u) ++centiseconds;
+    *out_centiseconds = centiseconds;
+    return 1;
+}
+
+static int ass_append_time(QwTextBuffer *output, uint64_t centiseconds,
+                           int *out_error)
 {
     char value[64];
-    uint64_t centiseconds = milliseconds / 10u;
     uint64_t hours;
     uint64_t minutes;
     uint64_t seconds;
     uint64_t hundredths;
     int length;
-    if (milliseconds % 10u >= 5u) ++centiseconds;
     hours = centiseconds / 360000u;
     minutes = (centiseconds / 6000u) % 60u;
     seconds = (centiseconds / 100u) % 60u;
@@ -723,7 +736,6 @@ static int ass_append_time(QwTextBuffer *output, uint64_t milliseconds,
         *out_error = QW_STATUS_ERR_FORMAT;
         return 0;
     }
-    if (milliseconds % 10u && out_precision_lost) *out_precision_lost = 1;
     return ass_append(output, value, (size_t)length, out_error);
 }
 
@@ -793,6 +805,7 @@ static int ass_write_document(const QwMediaSubtitleDocument *document,
     QwTextBuffer output = {0};
     int error = QW_STATUS_OK;
     int precision_lost = 0;
+    int short_cue_extended = 0;
     int metadata_dropped = 0;
     int inferred_end_written = 0;
     int literal_ass_escape_rejected = 0;
@@ -876,12 +889,29 @@ static int ass_write_document(const QwMediaSubtitleDocument *document,
                 goto cleanup;
             }
         }
-        if (!ass_append_time(&output, cue->start_milliseconds, &error,
-                             &precision_lost) ||
+        {
+            uint64_t start_cs;
+            uint64_t end_cs;
+            if (!ass_rounded_centiseconds(cue->start_milliseconds, &start_cs) ||
+                !ass_rounded_centiseconds(cue->end_milliseconds, &end_cs)) {
+                error = QW_STATUS_ERR_RESOURCE_LIMIT;
+                goto cleanup;
+            }
+            if (cue->start_milliseconds % 10u ||
+                cue->end_milliseconds % 10u) precision_lost = 1;
+            if (end_cs <= start_cs) {
+                if (start_cs == UINT64_MAX) {
+                    error = QW_STATUS_ERR_RESOURCE_LIMIT;
+                    goto cleanup;
+                }
+                end_cs = start_cs + 1u;
+                short_cue_extended = 1;
+            }
+            if (!ass_append_time(&output, start_cs, &error) ||
             !ass_append(&output, ",", 1u, &error) ||
-            !ass_append_time(&output, cue->end_milliseconds, &error,
-                             &precision_lost) ||
+            !ass_append_time(&output, end_cs, &error) ||
             !ass_append(&output, ",Default,", 9u, &error)) goto cleanup;
+        }
         {
             const uint8_t *name = cue->identifier_utf8;
             size_t name_size = cue->identifier_size;
@@ -951,12 +981,13 @@ static int ass_write_document(const QwMediaSubtitleDocument *document,
     output.data = NULL;
     if (report) {
         (void)snprintf(report->note, sizeof(report->note),
-            "%s output keeps cue timing, plain text and speaker names (Name field); "
-            "styles and positioning are omitted; layer, margins and effects are kept for ASS/SSA sources%s%s%s",
+            "%s output keeps timing/text/speakers/layer/margins/effects%s%s%s%s; "
+            "styles/positioning omitted",
             output_format == QW_FORMAT_ASS ? "ASS" : "SSA",
-            metadata_dropped ? "; unsafe speaker names and cue settings are omitted" : "",
-            precision_lost ? "; timestamps rounded to centiseconds" : "",
-            inferred_end_written ? "; inferred cue ends are written as explicit times" : "");
+            metadata_dropped ? "; unsafe names/settings omitted" : "",
+            precision_lost ? "; rounded to centiseconds" : "",
+            short_cue_extended ? "; short cues extended" : "",
+            inferred_end_written ? "; inferred ends explicit" : "");
     }
     error = QW_STATUS_OK;
 

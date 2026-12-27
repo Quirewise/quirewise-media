@@ -45,6 +45,9 @@ int qwmedia_subtitle_document_add_cue(QwMediaSubtitleDocument *document,
                                  size_t settings_size,
                                  const uint8_t *text,
                                  size_t text_size);
+/* Stable chronological order: ascending start time, equal starts keep the
+ * order in which their cues were added.  Returns 0 only on allocation failure. */
+int qwmedia_subtitle_document_sort(QwMediaSubtitleDocument *document);
 int qwmedia_subtitle_document_validate(const QwMediaSubtitleDocument *document);
 void qwmedia_subtitle_document_dispose(QwMediaSubtitleDocument *document);
 

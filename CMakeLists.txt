@@ -138,7 +138,25 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/subtitle"
             "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/subtitle/src/formats/text")
         target_link_libraries(${name} PRIVATE Quirewise::Media)
-        add_test(NAME ${name} COMMAND ${name})
+        if(WIN32 AND QUIREWISE_BUILD_SHARED)
+            # The loader does not search sibling/subdirectory build paths by
+            # itself.  Give each test the built Media and Core DLL directories
+            # without changing install layout or requiring a manual PATH.
+            set(_qw_media_test_runtime
+                "$<TARGET_FILE_DIR:quirewise_media>")
+            foreach(_qw_media_runtime_target IN ITEMS
+                    quirewise_core Quirewise::Core)
+                if(TARGET ${_qw_media_runtime_target})
+                    list(APPEND _qw_media_test_runtime
+                        "$<TARGET_FILE_DIR:${_qw_media_runtime_target}>")
+                endif()
+            endforeach()
+            list(APPEND _qw_media_test_runtime "$ENV{PATH}")
+            add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}" -E env
+                "PATH=${_qw_media_test_runtime}" "$<TARGET_FILE:${name}>")
+        else()
+            add_test(NAME ${name} COMMAND ${name})
+        endif()
     endfunction()
 
     qw_media_test(quirewise_media_audio_fuzz_smoke tests/audio_fuzz_smoke.c)
@@ -150,7 +168,7 @@ if(BUILD_TESTING)
     qw_media_test(quirewise_media_subtitle_ttml_parse tests/ttml_parse_test.c)
     qw_media_test(quirewise_media_subtitle_ttml_write tests/subtitle_ttml_write_test.c)
     qw_media_test(quirewise_media_subtitle_write tests/subtitle_write_test.c)
+    qw_media_test(quirewise_media_subtitle_timeline tests/subtitle_timeline_test.c)
     qw_media_test(quirewise_media_subtitle_ass_style tests/ass_style_test.c)
     qw_media_test(quirewise_media_subtitle_ass_speaker tests/ass_speaker_test.c)
 endif()
-

@@ -646,8 +646,13 @@ int qwmedia_subtitle_parse_sami_document(const void *input, size_t input_size,
         if (!sami_finalize_sync(&parser, inferred_end, 0)) goto failure_parser;
         if (parser.document->cue_count > cue_count) parser.inferred_end = 1;
     }
-    if (!parser.saw_sami || !parser.saw_body || !out_document->cue_count ||
-        !qwmedia_subtitle_document_validate(out_document)) goto failure_parser;
+    if (!parser.saw_sami || !parser.saw_body || !out_document->cue_count)
+        goto failure_parser;
+    if (!qwmedia_subtitle_document_sort(out_document)) {
+        parser.error = QW_STATUS_ERR_OUT_OF_MEMORY;
+        goto failure_parser;
+    }
+    if (!qwmedia_subtitle_document_validate(out_document)) goto failure_parser;
     if (report) {
         (void)snprintf(report->note, sizeof(report->note),
             "SAMI selected the first caption class and read SYNC timing; HTML markup and styles are flattened%s%s",
